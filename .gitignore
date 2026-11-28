@@ -1,0 +1,21 @@
+# PlatformIO
+/.pio/
+
+# VS Code — локальні налаштування та кеши
+/.vscode/.browse.c_cpp.db*
+/.vscode/c_cpp_properties.json
+/.vscode/launch.json
+/.vscode/ipch/
+/.vscode/.cache/
+
+# ESP-IDF / CMake generated files
+sdkconfig.old
+CMakeCache.txt
+CMakeFiles/
+build/
+compile_commands.json
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.log
