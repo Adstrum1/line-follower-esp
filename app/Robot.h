@@ -13,11 +13,8 @@ enum class FaultCode : uint8_t { None, CalibrationFailed, TurnTimeout, RouteMism
 class Robot {
       public:
             Robot(ISystemHal& sys, ISensorSystem& sensors, IMotorController& motors,
-                  ILineFollower& follower, ITrackDetector& track, IMazeExplorer& explorer);
-            /*
-            Robot(ISystemHal& sys, ISensorSystem& sensors, IMotorController& motors,
                   ILineFollower& follower, ITrackDetector& track, IMazeExplorer& explorer,
-                  IRouteManager& route); */
+                  IRouteManager& route); 
 
             void begin();                    // load saved route, enter IDLE
             void update();                   // call every loop(); runs one control tick when due
@@ -42,7 +39,7 @@ class Robot {
             ILineFollower& follower_;
             ITrackDetector& track_;
             IMazeExplorer& explorer_;
-            // IRouteManager& route_;
+            IRouteManager& route_;
 
             RobotState state_;
             FaultCode fault_;

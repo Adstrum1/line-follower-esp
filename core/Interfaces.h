@@ -52,7 +52,7 @@ struct ILineFollower {
   virtual ~ILineFollower() = default;
 
   virtual void reset() = 0;
-  // virtual MotorCommand compute(const SensorFrame& frame, float dtSec) = 0; з позиції лінії рахує швидкості коліс (PID); якщо лінії немає, їде прямо
+  virtual MotorCommand compute(const SensorFrame& frame, float dtSec) = 0;
 
   virtual void setGains(float kp, float ki, float kd) = 0;
   virtual void setBaseSpeed(float percent) = 0;
@@ -74,7 +74,7 @@ struct ITrackDetector {
   virtual void setLockoutMs(uint32_t ms) = 0; 
   virtual void setGapTimeoutMs(uint32_t ms) = 0; // через скільки без лінії вважати це кінцем, а не розривом
 };
-/*
+
 struct IRouteManager {
   virtual ~IRouteManager() = default;
 
@@ -94,7 +94,7 @@ struct IRouteManager {
   virtual bool load() = 0;
   virtual void describe(char* buf, size_t len) const = 0;
 };
-*/
+
 
 struct IMazeExplorer {
   virtual ~IMazeExplorer() = default;

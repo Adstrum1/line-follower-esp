@@ -13,6 +13,8 @@ class Esp32Hal : public IMotorHal, public ISensorHal, public ISystemHal, public 
   uint16_t getSensorRaw(uint8_t index) override;
 
   uint32_t getMillis() const override;
+  bool getButton() override;
+  void setLed(bool on) override;
   void log(const char* message) override;
 
   bool setBlob(const char* key, const uint8_t* data, size_t len) override;
