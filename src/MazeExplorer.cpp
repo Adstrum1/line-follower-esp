@@ -1,4 +1,4 @@
-#include "core/MazeExplorer.h"
+#include "include/MazeExplorer.h"
 
 namespace lf {
 
