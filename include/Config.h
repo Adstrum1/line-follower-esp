@@ -32,7 +32,7 @@ static_assert(kSensorCount <= 8, "SensorFrame.mask is 8 bits");
 constexpr int8_t kPinBump     = -1;   // CLP  : bumper switch  (-1 = not connected; free pin e.g. 4)
 constexpr int8_t kPinObstacle = -1;   // Near : IR obstacle    (-1 = not connected; free pin e.g. 33)
 
-// Board
+//  board
 constexpr uint8_t kPinButton = 0;     // on-board BOOT button
 constexpr uint8_t kPinLed    = 2;     // on-board LED
 
