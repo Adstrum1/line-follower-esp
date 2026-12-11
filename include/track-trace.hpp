@@ -4,21 +4,8 @@
 
 namespace lf {
 
-enum class TrackNodeType : uint8_t {
-  Unknown,
-  Straight,
-  LeftTurn,
-  RightTurn,
-  TJunction,
-  Crossroads,
-  DeadEnd,
-  Wide,
-  Ambiguous,
-  Finish
-};
-
 struct TrackNode {
-  TrackNodeType type;
+  NodeType type;
   Exits exits;
   uint8_t approachMask;
   uint8_t observedMask;

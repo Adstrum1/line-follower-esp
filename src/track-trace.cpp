@@ -27,8 +27,9 @@ TrackTrace::TrackTrace(uint8_t debounceFrames, uint32_t lockoutMs,
       gapReported_(false),
       wideObserved_(false),
       finishObserved_(false),
-      lastNode_{TrackNodeType::Unknown, {false, false, false, false}, 0, 0,
-                false} {}
+      lastNode_{NodeType::Ambiguous,
+            {false, false, false, false, NodeType::Ambiguous}, 0, 0,
+            false} {}
 
 void TrackTrace::reset(uint32_t nowMs) {
   lastLineSeenMs_ = nowMs;
@@ -44,7 +45,8 @@ void TrackTrace::reset(uint32_t nowMs) {
   gapReported_ = false;
   wideObserved_ = false;
   finishObserved_ = false;
-  lastNode_ = {TrackNodeType::Unknown, {false, false, false, false}, 0, 0,
+  lastNode_ = {NodeType::Ambiguous,
+               {false, false, false, false, NodeType::Ambiguous}, 0, 0,
                false};
 }
 
@@ -91,7 +93,8 @@ TrackEvent TrackTrace::update(const SensorFrame& frame, uint32_t nowMs) {
   if (!linePresent && !gapReported_ &&
       static_cast<uint32_t>(nowMs - lastLineSeenMs_) >= gapTimeoutMs_) {
     gapReported_ = true;
-    lastNode_ = {TrackNodeType::DeadEnd, {false, false, false, false},
+    lastNode_ = {NodeType::DeadEnd,
+           {false, false, false, false, NodeType::DeadEnd},
                  approachMask_, mask, true};
     return TrackEvent::LineEnd;
   }
@@ -116,50 +119,51 @@ void TrackTrace::observeApproach(const SensorFrame& frame) {
 }
 
 Exits TrackTrace::classify(const SensorFrame& frame) {
-  Exits exits = {false, false, false, false};
+  Exits exits{false, false, false, false, NodeType::Ambiguous};
   const bool validFrame = frame.count >= 3 && frame.count <= kMaxSensors;
-  const uint8_t mask =
-      validFrame ? static_cast<uint8_t>(observedMask_ | sensorMask(frame)) : 0;
-
   if (!validFrame) {
-    lastNode_ = {TrackNodeType::Ambiguous, exits, approachMask_, mask, false};
+    lastNode_ = {NodeType::Ambiguous, exits, approachMask_, 0, false};
     return exits;
   }
 
-  const uint8_t activeCount = countBits(mask);
-  const bool allSensorsActive =
-      finishObserved_ || sensorMask(frame) == fullMask(frame.count);
-  const bool widePattern =
-      wideObserved_ ||
-      (frame.count >= 5 &&
-       countBits(sensorMask(frame)) >= static_cast<uint8_t>(frame.count - 1));
+  // Side branches come from everything seen while crossing the node;
+  // "straight" and "finish" only from the frame at the end of the roll-over.
+  const uint8_t crossed = observedMask_;
+  const uint8_t after = sensorMask(frame);
+  const uint8_t afterCount = countBits(after);
 
-  exits.left = hasLeftSensor(mask, frame.count);
-  exits.straight = hasCentralSensor(mask, frame.count);
-  exits.right = hasRightSensor(mask, frame.count);
-  exits.finish = allSensorsActive;
+  exits.left = hasLeftSensor(crossed, frame.count);
+  exits.right = hasRightSensor(crossed, frame.count);
+  exits.straight = hasCentralSensor(after, frame.count);
+  exits.finish = after == fullMask(frame.count);
+  const bool wide = !exits.finish && frame.count >= 5 &&
+                    afterCount >= static_cast<uint8_t>(frame.count - 1);
 
-  TrackNodeType type = TrackNodeType::Ambiguous;
-  if (allSensorsActive) {
-    type = TrackNodeType::Finish;
-  } else if (widePattern) {
-    type = TrackNodeType::Wide;
+  NodeType type = NodeType::Ambiguous;
+  if (exits.finish) {
+    type = NodeType::Finish;
+  } else if (wide) {
+    type = NodeType::Wide;
   } else if (exits.left && exits.straight && exits.right) {
-    type = TrackNodeType::Crossroads;
-  } else if ((exits.left && exits.straight) ||
-             (exits.right && exits.straight)) {
-    type = TrackNodeType::TJunction;
-  } else if (exits.left && !exits.straight && !exits.right) {
-    type = TrackNodeType::LeftTurn;
-  } else if (exits.right && !exits.straight && !exits.left) {
-    type = TrackNodeType::RightTurn;
-  } else if (exits.straight && !exits.left && !exits.right) {
-    type = TrackNodeType::Straight;
-  } else if (activeCount == 0 && gapReported_) {
-    type = TrackNodeType::DeadEnd;
+    type = NodeType::Cross;
+  } else if (exits.left && exits.right) {
+    type = NodeType::TJunction;
+  } else if (exits.left && exits.straight) {
+    type = NodeType::LeftBranch;
+  } else if (exits.right && exits.straight) {
+    type = NodeType::RightBranch;
+  } else if (exits.left) {
+    type = NodeType::LeftTurn;
+  } else if (exits.right) {
+    type = NodeType::RightTurn;
+  } else if (exits.straight) {
+    type = NodeType::Straight;
+  } else if (gapReported_) {
+    type = NodeType::DeadEnd;
   }
+  exits.type = type;
 
-  lastNode_ = {type, exits, approachMask_, mask, true};
+  lastNode_ = {type, exits, approachMask_, crossed, true};
   observedMask_ = 0;
   wideObserved_ = false;
   finishObserved_ = false;

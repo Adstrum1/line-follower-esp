@@ -75,26 +75,41 @@ struct ITrackDetector {
   virtual void setGapTimeoutMs(uint32_t ms) = 0; // через скільки без лінії вважати це кінцем, а не розривом
 };
 
+
 struct IRouteManager {
   virtual ~IRouteManager() = default;
-
+ 
   virtual void clear() = 0;
-  virtual bool record(Turn t) = 0;
-  virtual void simplify() = 0;
+ 
+  virtual bool record(Turn t) = 0;               // false = buffer full
   virtual size_t size() const = 0;
   virtual Turn at(size_t index) const = 0;
   virtual bool hasRoute() const = 0;
   virtual bool isOverflowed() const = 0;
-
+ 
+  virtual bool recordNode(const NodeInfo& node) = 0;
+  virtual size_t nodeCount() const = 0;
+  virtual const NodeInfo& getNode(size_t index) const = 0;
+  virtual void markNodeVisited(size_t index) = 0;
+ 
   virtual void beginReplay() = 0;
   virtual bool nextReplayTurn(Turn& out) = 0;
   virtual size_t replayRemaining() const = 0;
-
+ 
   virtual bool save() = 0;
-  virtual bool load() = 0;
-  virtual void describe(char* buf, size_t len) const = 0;
+  virtual bool load() = 0; 
+  virtual void describe(char* buf, size_t len) const = 0;  
 };
 
+struct IRouteOptimizer {
+  virtual ~IRouteOptimizer() = default;
+ 
+  virtual size_t analyze(const IRouteManager& route) const = 0;   // number of removable dead-end detours
+  // In place via clear() + record(). "X B Y" -> one turn: LBL->S, LBR->B, LBS->R, RBL->B, SBL->R, SBS->B.
+  // Returns true if the route became shorter.
+  virtual bool optimize(IRouteManager& route) = 0;
+  virtual bool prepareForReplay(IRouteManager& route) = 0;        // calls beginReplay()
+};
 
 struct IMazeExplorer {
   virtual ~IMazeExplorer() = default;

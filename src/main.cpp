@@ -5,7 +5,7 @@
 
 static const char *TAG = "ESP32_TEST";
 
-void app_main(void)
+extern "C" void app_main(void)
 {
     vTaskDelay(pdMS_TO_TICKS(2000));
 
