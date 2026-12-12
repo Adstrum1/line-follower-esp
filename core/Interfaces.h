@@ -91,7 +91,8 @@ struct IRouteManager {
   virtual size_t nodeCount() const = 0;
   virtual const NodeInfo& getNode(size_t index) const = 0;
   virtual void markNodeVisited(size_t index) = 0;
- 
+  virtual void clearNodes() = 0;
+
   virtual void beginReplay() = 0;
   virtual bool nextReplayTurn(Turn& out) = 0;
   virtual size_t replayRemaining() const = 0;
