@@ -36,4 +36,15 @@ constexpr int8_t kPinObstacle = -1;   // Near : IR obstacle    (-1 = not connect
 constexpr uint8_t kPinButton = 0;     // on-board BOOT button
 constexpr uint8_t kPinLed    = 2;     // on-board LED
 
+constexpr const char* kWifiSsid = "your-ssid";
+constexpr const char* kWifiPassword = "your-password";
+constexpr const char* kServerHost = "192.168.0.100";
+constexpr uint16_t kServerPort = 8765;
+constexpr const char* kServerPath = "/robot";
+constexpr uint8_t kTelemetryHz = 10;
+constexpr uint32_t kHeartbeatMs = 3000;
+constexpr uint32_t kManualTimeoutMs = 500;
+constexpr uint32_t kWifiBackoffMaxMs = 30000;
+constexpr uint32_t kLinkRetryMs = 2000;
+
 }  // namespace cfg
