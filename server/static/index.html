@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line follower</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Line follower</h1>
+  <span class="badge" id="uiLink">server: off</span>
+  <span class="badge" id="robotLink">robot: off</span>
+  <span class="badge" id="rssi">rssi: -</span>
+</header>
+<main>
+  <section class="left">
+    <canvas id="graph"></canvas>
+    <div id="legend"></div>
+  </section>
+  <section class="right">
+    <div class="panel">
+      <div class="row">
+        <span>State:</span>
+        <b id="state">-</b>
+        <span>Fault:</span>
+        <b id="fault">-</b>
+      </div>
+      <div id="sensors">
+        <div class="sensor"></div>
+        <div class="sensor"></div>
+        <div class="sensor"></div>
+        <div class="sensor"></div>
+        <div class="sensor"></div>
+      </div>
+      <div id="posBar"><div id="posMark"></div></div>
+      <div class="row">
+        <span>pos: <b id="posText">-</b></span>
+        <span id="lost">lost</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row buttons">
+        <button id="btnExplore">Explore</button>
+        <button id="btnReplay">Replay</button>
+        <button id="btnStop">Stop</button>
+        <button id="btnMap">Map</button>
+        <button id="btnManual">Manual: off</button>
+      </div>
+      <div id="manualBox">
+        <div id="joyBase"><div id="joyKnob"></div></div>
+        <div class="slider">
+          <label for="speed">Max speed: <b id="speedText">60</b>%</label>
+          <input type="range" id="speed" min="10" max="100" value="60">
+          <small>W/S forward/back, A/D turn</small>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div>Runs</div>
+      <div id="runs"></div>
+      <div id="runTitle">no run selected</div>
+      <canvas id="compare"></canvas>
+    </div>
+    <div class="panel">
+      <div>Log</div>
+      <div id="log"></div>
+    </div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
