@@ -45,15 +45,43 @@ size_t RouteOptimizer::analyze(const IRouteManager& route) const {
   }
 
   size_t removableCount = 0;
+  size_t currentSize = route.size();
+  Turn turns[kMaxRouteLength]{};
+  Turn optimized[kMaxRouteLength]{};
 
-  for (size_t i = 0; i + 2 < route.size();) {
-    Turn replacement = Turn::Back;
-    if (reduceTurn(route.at(i), route.at(i + 1),
-                   route.at(i + 2), replacement)) {
-      removableCount++;
-      i += 3;
-    } else {
+  for (size_t i = 0; i < currentSize; i++) {
+    turns[i] = route.at(i);
+  }
+
+  while (true) {
+    size_t optimizedSize = 0;
+    size_t i = 0;
+    size_t passCount = 0;
+
+    while (i < currentSize) {
+      if (i + 2 < currentSize) {
+        Turn replacement = Turn::Back;
+        if (reduceTurn(turns[i], turns[i + 1], turns[i + 2],
+                       replacement)) {
+          optimized[optimizedSize++] = replacement;
+          passCount++;
+          i += 3;
+          continue;
+        }
+      }
+
+      optimized[optimizedSize++] = turns[i];
       i++;
+    }
+
+    removableCount += passCount;
+    if (optimizedSize >= currentSize) {
+      break;
+    }
+
+    currentSize = optimizedSize;
+    for (size_t j = 0; j < currentSize; j++) {
+      turns[j] = optimized[j];
     }
   }
 
@@ -66,13 +94,15 @@ bool RouteOptimizer::optimize(IRouteManager& route) {
   }
 
   const size_t originalSize = route.size();
+  Turn original[kMaxRouteLength]{};
   Turn turns[kMaxRouteLength]{};
   Turn optimized[kMaxRouteLength]{};
   bool changed = false;
   size_t currentSize = originalSize;
 
   for (size_t i = 0; i < originalSize; i++) {
-    turns[i] = route.at(i);
+    original[i] = route.at(i);
+    turns[i] = original[i];
   }
 
   while (true) {
@@ -112,6 +142,12 @@ bool RouteOptimizer::optimize(IRouteManager& route) {
   route.clear();
   for (size_t i = 0; i < currentSize; i++) {
     if (!route.record(turns[i])) {
+      route.clear();
+      for (size_t i = 0; i < originalSize; i++) {
+        if (!route.record(original[i])) {
+          break;
+        }
+      }
       return false;
     }
   }
@@ -119,8 +155,13 @@ bool RouteOptimizer::optimize(IRouteManager& route) {
   return true;
 }
 
-bool RouteOptimizer::prepareForReplay(IRouteManager&) {
-  return false;
+bool RouteOptimizer::prepareForReplay(IRouteManager& route) {
+  if (!route.hasRoute() || route.isOverflowed()) {
+    return false;
+  }
+
+  route.beginReplay();
+  return route.replayRemaining() > 0;
 }
 
 }  // namespace lf
