@@ -5,11 +5,11 @@ namespace cfg {
 
 // L298N
 // Left motor  (OUT1/OUT2):  ENA = PWM, IN1/IN2 = direction.
-constexpr uint8_t kPinLeftPwm  = 25;   // ENA
+constexpr uint8_t kPinLeftPwm  = 18;   // ENA
 constexpr uint8_t kPinLeftIn1  = 26;   // IN1
 constexpr uint8_t kPinLeftIn2  = 27;   // IN2
 // Right motor (OUT3/OUT4):  ENB = PWM, IN3/IN4 = direction.
-constexpr uint8_t kPinRightPwm = 23;   // ENB
+constexpr uint8_t kPinRightPwm = 19;   // ENB
 constexpr uint8_t kPinRightIn1 = 21;   // IN3
 constexpr uint8_t kPinRightIn2 = 22;   // IN4
 
